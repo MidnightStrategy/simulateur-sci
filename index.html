@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur · SCI, immeuble de rapport</title>
+<style>* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1f1f1f; background: #f6f6f4; font-size: 14px; line-height: 1.45; }
+header { padding: 22px 28px 10px; max-width: 1400px; margin: 0 auto; }
+h1 { font-size: 26px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+h3 { font-size: 14px; margin: 14px 0 4px; }
+.sous { color: #6b6b6b; margin: 2px 0 0; }
+.avert { background: #fff1cc; color: #5c3f00; padding: 8px 12px; border-radius: 8px; margin: 12px 0 8px; }
+.choix { margin: 10px 0 6px; font-weight: 700; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid #257de0; background: #257de0; color: #fff; padding: 7px 12px; }
+button.secondaire, nav button { background: #fff; color: #1f1f1f; border-color: #cfcfcf; }
+nav button.actif { background: #1f1f1f; color: #fff; border-color: #1f1f1f; }
+button.petit { padding: 2px 8px; background: #fff; color: #1f1f1f; border-color: #cfcfcf; font-size: 13px; }
+main { display: grid; grid-template-columns: 380px 1fr; gap: 18px; padding: 10px 28px 20px; max-width: 1400px; margin: 0 auto; align-items: start; }
+#reglages { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; background: #fff; border: 1px solid #e6e6e6; border-radius: 12px; padding: 6px 14px 14px; }
+.groupe { border-bottom: 1px solid #eee; padding: 8px 0; }
+.groupe:last-child { border-bottom: 0; }
+summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 4px 0; }
+details.carte summary h2 { display: inline; }
+.champ { margin: 10px 0 12px; }
+.ligne { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ligne label { font-weight: 600; }
+.saisie { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.saisie input { width: 96px; text-align: right; }
+.u { color: #6b6b6b; font-size: 12px; }
+input[type=number], input[type=text], select, textarea { font: inherit; padding: 4px 6px; border: 1px solid #cfcfcf; border-radius: 6px; background: #fff; }
+input[type=range] { width: 100%; margin: 4px 0 0; accent-color: #257de0; }
+.aide { color: #6b6b6b; font-size: 12px; margin: 2px 0 0; }
+.repere { display: block; color: #3d3d3d; }
+.regime { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; margin: 4px 0; border: 1px solid #eee; cursor: pointer; }
+.regime:has(input:checked) { border-color: #257de0; background: #eef4fc; }
+.regime small { color: #6b6b6b; }
+.case { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 8px 0; }
+.associes { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+.associes th { text-align: left; font-weight: 600; color: #6b6b6b; font-size: 11px; }
+.associes td { padding: 2px 2px; }
+.associes input[type=text] { width: 80px; }
+.associes .saisie input { width: 52px; }
+.associes td:nth-child(4) input { width: 80px; }
+.avance label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin: 6px 0; }
+.avance .saisie input { width: 70px; }
+.avance label.case { justify-content: flex-start; }
+.entete-res { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.nom { font-size: 20px; font-weight: 700; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.erreur { background: #fbe3e3; color: #a32122; padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-weight: 600; }
+.tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.tuile { background: #fff; border: 1px solid #e6e6e6; border-radius: 12px; padding: 10px 14px; }
+.tuile .v { font-size: 22px; font-weight: 700; margin: 2px 0; }
+.tuile .l { color: #6b6b6b; font-size: 12px; }
+.tuile.alerte { border-color: #f3b4b4; background: #fff8f8; }
+.carte { background: #fff; border: 1px solid #e6e6e6; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+.graphe { position: relative; }
+.bulle { position: absolute; background: #fff; border: 1px solid #d6d6d6; border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); pointer-events: none; max-width: 320px; z-index: 2; }
+.pastille { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.note { color: #6b6b6b; font-size: 12px; margin: 6px 0 0; }
+table.compar, table.detail { border-collapse: collapse; width: 100%; font-size: 13px; }
+.compar th, .compar td, .detail th, .detail td { border-bottom: 1px solid #eee; padding: 5px 8px; text-align: right; vertical-align: top; }
+.compar th:first-child, .compar td:first-child, .detail td:first-child, .detail th:first-child { text-align: left; }
+.compar td:first-child { color: #5c5c5c; }
+.detail th, .compar th { font-size: 12px; color: #5c5c5c; font-weight: 600; }
+.defile { overflow-x: auto; }
+textarea { width: 100%; margin-top: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+.explications { max-width: 1344px; margin: 0 auto 14px; }
+.colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.explications p { margin: 2px 0 8px; }
+footer { color: #8a8a8a; font-size: 12px; text-align: center; padding: 4px 0 24px; }
+.resume-mobile { display: none; }
+@media (max-width: 900px) {
+  .resume-mobile { display: flex; justify-content: space-around; position: fixed; left: 0; right: 0; bottom: 0; background: #1f1f1f; color: #fff; padding: 10px 8px; font-size: 14px; z-index: 5; }
+  footer { padding-bottom: 60px; }
+  main { grid-template-columns: 1fr; padding: 10px 12px; }
+  header { padding: 16px 12px 6px; }
+  #reglages { position: static; max-height: none; }
+  .tuiles { grid-template-columns: repeat(2, 1fr); }
+  .colonnes { grid-template-columns: 1fr; }
+  .explications { margin: 0 12px 14px; }
+}
+@media print {
+  body { background: #fff; }
+  #reglages, nav, .choix, .actions, .partage, #bulle, .resume-mobile { display: none !important; }
+  main { display: block; padding: 0; }
+  .carte, .tuile { break-inside: avoid; }
+  details.carte { display: none; }
+}
+</style></head>
+<body>
+<header>
+<h1>Immeuble de rapport en SCI · Comprendre &amp; simuler</h1>
+<p class="sous">100 % hors connexion · les calculs se font dans votre navigateur</p>
+<p class="avert">■ Aucun bail, aucun devis, aucun avis d'imposition n'a encore été vu : les loyers, les travaux et les impôts sont des hypothèses. Ce simulateur montre l'effet de chaque réglage ; il ne prédit pas.</p>
+<p class="choix">Partir d'un scénario :</p>
+<nav id="scenarios"></nav>
+</header>
+<main>
+<aside id="reglages"></aside>
+<section id="resultats">
+<div class="entete-res"><div><div id="nom-scenario" class="nom"></div><div id="regime-scenario" class="sous"></div></div>
+<div class="actions"><button type="button" id="epingler">Garder ce scénario pour comparer</button><button type="button" id="imprimer" class="secondaire">Imprimer ou PDF</button></div></div>
+<div id="erreurs"></div>
+<div id="resultats-corps">
+<div id="tuiles" class="tuiles"></div>
+<div class="carte"><h2>Ce qui reste chaque mois, sur 20 ans</h2><div class="graphe"><div id="graphe"></div><div id="bulle" class="bulle" hidden></div></div><p class="note" id="note-solde"></p></div>
+<div class="carte"><h2>Où va l'argent, une année tout loué</h2><div id="cascade"></div></div>
+<div class="carte" id="bloc-travaux"><h2>Déficit foncier ou Malraux, avec ces réglages</h2><div id="travaux"></div></div>
+<div class="carte"><h2>Comparer des scénarios</h2><div id="comparaison"></div></div>
+<details class="carte"><summary><h2>Détail année par année</h2></summary><div id="tableau"></div></details>
+<div class="carte partage"><h2>Partager un scénario</h2>
+<p>Le bouton copie un code qui contient tous les réglages et les scénarios gardés. Collez-le dans un message ; la personne qui a ce fichier le colle ici et clique sur « Charger ».</p>
+<div class="actions"><button type="button" id="copier">Copier le code du scénario</button><button type="button" id="charger" class="secondaire">Charger un code</button></div>
+<textarea id="code" rows="3" placeholder="Collez ici un code SIM1:..."></textarea><p id="etat-partage" class="note"></p></div>
+</div>
+</section>
+</main>
+<section class="carte explications">
+<h2>Comment lire ce simulateur</h2>
+<div class="colonnes">
+<div>
+<h3>Ce qui reste chaque mois</h3>
+<p>Loyers encaissés, moins les charges, moins la mensualité du prêt, moins l'impôt lié au projet. Un chiffre négatif est de l'argent à remettre chaque mois. Le capital remboursé fait partie de la mensualité : c'est une sortie d'argent, mais aussi une épargne dans l'immeuble.</p>
+<h3>Année 1 et années suivantes</h3>
+<p>L'année des travaux, seule une partie des loyers rentre (réglage « loyers encaissés l'année des travaux »). Ensuite, les loyers sont diminués des loyers perdus en moyenne. Loyers et charges restent constants dans le temps : aucune hausse n'est supposée.</p>
+<h3>SCI à l'impôt sur le revenu</h3>
+<p>Chaque associé est imposé sur sa part : loyers moins charges déductibles, moins les intérêts, moins 20 € par local. Il paie son taux marginal plus 17,2 % de prélèvements sociaux ; une partie de la CSG (6,8 %) est déductible l'année suivante. L'impôt monte avec les années parce que les intérêts déductibles baissent, alors que la mensualité reste fixe.</p>
+<h3>Déficit foncier</h3>
+<p>Les travaux sont déduits l'année 1. Le déficit, hors intérêts, réduit les autres revenus de chaque associé jusqu'à 10 700 € par an (21 400 € pour une rénovation énergétique, jusqu'au 31/12/2027) ; le reste se reporte sur les loyers des 10 années suivantes. Condition : continuer à louer jusqu'au 31 décembre de la 3e année (CGI art. 156).</p>
+</div>
+<div>
+<h3>Malraux</h3>
+<p>Réduction d'impôt de 30 % des travaux (immeuble dans un plan de sauvegarde approuvé) ou 22 %, dans la limite de 400 000 € de travaux par personne sur 4 ans. Elle s'impute sur l'impôt sur le revenu seulement, pas sur les prélèvements sociaux ; ce qui ne peut pas être imputé se reporte 3 ans, puis est perdu. Conditions : location nue 9 ans en résidence principale, parts conservées, locataire qui n'est ni un associé ou un membre de son foyer fiscal, ni un ascendant ou descendant d'un associé (si un parent est associé, un lot loué à son enfant est exclu du Malraux), travaux autorisés. Les mêmes travaux ne peuvent pas aussi être déduits en déficit foncier (CGI art. 199 tervicies).</p>
+<h3>SCI à l'impôt sur les sociétés</h3>
+<p>La SCI paie 15 % jusqu'à 42 500 € de bénéfice, 25 % au-delà. Elle amortit le bâti (prix et frais, hors part du terrain) et les travaux, ce qui réduit l'impôt ; les durées sont des hypothèses. Les dividendes sont limités au bénéfice comptable et à la trésorerie, et taxés à 31,4 % (flat tax). À la revente, la plus-value est calculée sur la valeur après amortissements : elle est plus lourde, et n'est pas chiffrée ici.</p>
+<h3>Ce que le simulateur ne fait pas</h3>
+<p>La revente et sa plus-value ; la hausse des loyers et des charges ; la CFE et les frais de création de la SCI ; des travaux étalés sur plusieurs années ou un différé de prêt ; un associé qui serait une holding (une société à l'IS n'est pas imposée au barème et n'a pas droit au Malraux).</p>
+<h3>D'où viennent les calculs</h3>
+<p>Ce sont les calculs du moteur du dossier (src/immo), traduits pour fonctionner dans le navigateur et vérifiés contre lui, au centime, sur plusieurs dizaines de cas. Seule exception : à l'IS, le retrait de la flat tax sur les dividendes de l'année est fait par la page ; le « reste » d'une année comprend alors les dividendes nets et la trésorerie qui reste dans la SCI. Les règles fiscales viennent de textes archivés (juridique/textes). Les chiffres par défaut viennent de l'Excel de départ et des hypothèses prudentes du dossier ; aucun loyer, devis ou impôt réel n'a encore été vu.</p>
+</div>
+</div>
+</section>
+<div id="resume-mobile" class="resume-mobile"></div>
+<footer>Généré depuis le dépôt du projet (scripts/livrables_simulateur.py). Calculs vérifiés contre le moteur du dossier par tests/test_simulateur.py.</footer>
+<script type="application/json" id="donnees">{
+ "scenarios": [
+  {
+   "code": "excel",
+   "nom": "L'Excel de départ",
+   "description": "Les chiffres de l'Excel de départ (loyers, charges, prêt), avec l'impôt calculé pour 2 associés imposés à 30 %.",
+   "regime": "ir",
+   "mode": "aucun",
+   "hyp": {
+    "prix_acquisition": 700000.0,
+    "frais_acquisition": 56000.0,
+    "travaux": 150000.0,
+    "apport": 150000.0,
+    "taux_pret_annuel": 0.04,
+    "duree_pret_ans": 20,
+    "taux_assurance_pret_annuel": 0.0023,
+    "loyers_annuels_bruts": 89280.0,
+    "taux_vacance": 0.0,
+    "taxe_fonciere_annuelle": 5000.0,
+    "part_tf_refacturee": 0.0,
+    "assurance_immeuble_annuelle": 2400.0,
+    "comptabilite_annuelle": 0.0,
+    "entretien_annuel": 4800.0,
+    "nb_locaux": 7,
+    "assimiler_assurance_pret_aux_interets": true,
+    "comptabilite_deductible_ir": false,
+    "entretien_deductible_ir": true,
+    "taux_gestion_locative": 0.0,
+    "taux_occupation_an1": 1.0
+   },
+   "associes": [
+    {
+     "nom": "Associé A",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    },
+    {
+     "nom": "Associé B",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    }
+   ],
+   "fiscal": {
+    "taux_prelevements_sociaux": 0.172,
+    "taux_csg_deductible": 0.068,
+    "calendrier_csg_deductible": "n_plus_1",
+    "immeuble_en_psmv": true
+   },
+   "is": {
+    "part_foncier_non_amortissable": 0.2,
+    "duree_amortissement_bati_ans": 30,
+    "duree_amortissement_travaux_ans": 15,
+    "amortir_frais_acquisition": true,
+    "eligible_taux_reduit": true,
+    "plafond_report_deficitaire_is": 1000000.0,
+    "taux_pfu_dividendes": 0.314
+   }
+  },
+  {
+   "code": "excel_df",
+   "nom": "Excel + déficit foncier",
+   "description": "Les mêmes chiffres, en déduisant les 150 000 € de travaux (déficit foncier).",
+   "regime": "ir",
+   "mode": "deficit_foncier",
+   "hyp": {
+    "prix_acquisition": 700000.0,
+    "frais_acquisition": 56000.0,
+    "travaux": 150000.0,
+    "apport": 150000.0,
+    "taux_pret_annuel": 0.04,
+    "duree_pret_ans": 20,
+    "taux_assurance_pret_annuel": 0.0023,
+    "loyers_annuels_bruts": 89280.0,
+    "taux_vacance": 0.0,
+    "taxe_fonciere_annuelle": 5000.0,
+    "part_tf_refacturee": 0.0,
+    "assurance_immeuble_annuelle": 2400.0,
+    "comptabilite_annuelle": 0.0,
+    "entretien_annuel": 4800.0,
+    "nb_locaux": 7,
+    "assimiler_assurance_pret_aux_interets": true,
+    "comptabilite_deductible_ir": false,
+    "entretien_deductible_ir": true,
+    "taux_gestion_locative": 0.0,
+    "taux_occupation_an1": 1.0
+   },
+   "associes": [
+    {
+     "nom": "Associé A",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    },
+    {
+     "nom": "Associé B",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    }
+   ],
+   "fiscal": {
+    "taux_prelevements_sociaux": 0.172,
+    "taux_csg_deductible": 0.068,
+    "calendrier_csg_deductible": "n_plus_1",
+    "immeuble_en_psmv": true
+   },
+   "is": {
+    "part_foncier_non_amortissable": 0.2,
+    "duree_amortissement_bati_ans": 30,
+    "duree_amortissement_travaux_ans": 15,
+    "amortir_frais_acquisition": true,
+    "eligible_taux_reduit": true,
+    "plafond_report_deficitaire_is": 1000000.0,
+    "taux_pfu_dividendes": 0.314
+   }
+  },
+  {
+   "code": "excel_malraux",
+   "nom": "Excel + Malraux",
+   "description": "Les mêmes chiffres, avec la réduction Malraux de 30 % sur les travaux, si l'immeuble et les travaux sont éligibles.",
+   "regime": "ir",
+   "mode": "malraux",
+   "hyp": {
+    "prix_acquisition": 700000.0,
+    "frais_acquisition": 56000.0,
+    "travaux": 150000.0,
+    "apport": 150000.0,
+    "taux_pret_annuel": 0.04,
+    "duree_pret_ans": 20,
+    "taux_assurance_pret_annuel": 0.0023,
+    "loyers_annuels_bruts": 89280.0,
+    "taux_vacance": 0.0,
+    "taxe_fonciere_annuelle": 5000.0,
+    "part_tf_refacturee": 0.0,
+    "assurance_immeuble_annuelle": 2400.0,
+    "comptabilite_annuelle": 0.0,
+    "entretien_annuel": 4800.0,
+    "nb_locaux": 7,
+    "assimiler_assurance_pret_aux_interets": true,
+    "comptabilite_deductible_ir": false,
+    "entretien_deductible_ir": true,
+    "taux_gestion_locative": 0.0,
+    "taux_occupation_an1": 1.0
+   },
+   "associes": [
+    {
+     "nom": "Associé A",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    },
+    {
+     "nom": "Associé B",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    }
+   ],
+   "fiscal": {
+    "taux_prelevements_sociaux": 0.172,
+    "taux_csg_deductible": 0.068,
+    "calendrier_csg_deductible": "n_plus_1",
+    "immeuble_en_psmv": true
+   },
+   "is": {
+    "part_foncier_non_amortissable": 0.2,
+    "duree_amortissement_bati_ans": 30,
+    "duree_amortissement_travaux_ans": 15,
+    "amortir_frais_acquisition": true,
+    "eligible_taux_reduit": true,
+    "plafond_report_deficitaire_is": 1000000.0,
+    "taux_pfu_dividendes": 0.314
+   }
+  },
+  {
+   "code": "prudent_150",
+   "nom": "Prudent, 150 k€ de travaux",
+   "description": "Charges plus prudentes (vacance 7 %, assurances, comptable), un seul logement loué l'année des travaux, déficit foncier.",
+   "regime": "ir",
+   "mode": "deficit_foncier",
+   "hyp": {
+    "prix_acquisition": 700000.0,
+    "frais_acquisition": 56000.0,
+    "travaux": 150000.0,
+    "apport": 150000.0,
+    "taux_pret_annuel": 0.04,
+    "duree_pret_ans": 20,
+    "taux_assurance_pret_annuel": 0.005,
+    "loyers_annuels_bruts": 89280.0,
+    "taux_vacance": 0.07,
+    "taxe_fonciere_annuelle": 5000.0,
+    "part_tf_refacturee": 0.3,
+    "assurance_immeuble_annuelle": 3600.0,
+    "comptabilite_annuelle": 2500.0,
+    "entretien_annuel": 4800.0,
+    "nb_locaux": 8,
+    "assimiler_assurance_pret_aux_interets": true,
+    "comptabilite_deductible_ir": false,
+    "entretien_deductible_ir": true,
+    "taux_gestion_locative": 0.0,
+    "taux_occupation_an1": 0.5913978494623656
+   },
+   "associes": [
+    {
+     "nom": "Associé A",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    },
+    {
+     "nom": "Associé B",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    }
+   ],
+   "fiscal": {
+    "taux_prelevements_sociaux": 0.172,
+    "taux_csg_deductible": 0.068,
+    "calendrier_csg_deductible": "n_plus_1",
+    "immeuble_en_psmv": true
+   },
+   "is": {
+    "part_foncier_non_amortissable": 0.2,
+    "duree_amortissement_bati_ans": 30,
+    "duree_amortissement_travaux_ans": 15,
+    "amortir_frais_acquisition": true,
+    "eligible_taux_reduit": true,
+    "plafond_report_deficitaire_is": 1000000.0,
+    "taux_pfu_dividendes": 0.314
+   }
+  },
+  {
+   "code": "prudent_300",
+   "nom": "Prudent, 300 k€ de travaux",
+   "description": "Comme « prudent », avec 300 000 € de travaux.",
+   "regime": "ir",
+   "mode": "deficit_foncier",
+   "hyp": {
+    "prix_acquisition": 700000.0,
+    "frais_acquisition": 56000.0,
+    "travaux": 300000.0,
+    "apport": 150000.0,
+    "taux_pret_annuel": 0.04,
+    "duree_pret_ans": 20,
+    "taux_assurance_pret_annuel": 0.005,
+    "loyers_annuels_bruts": 89280.0,
+    "taux_vacance": 0.07,
+    "taxe_fonciere_annuelle": 5000.0,
+    "part_tf_refacturee": 0.3,
+    "assurance_immeuble_annuelle": 3600.0,
+    "comptabilite_annuelle": 2500.0,
+    "entretien_annuel": 4800.0,
+    "nb_locaux": 8,
+    "assimiler_assurance_pret_aux_interets": true,
+    "comptabilite_deductible_ir": false,
+    "entretien_deductible_ir": true,
+    "taux_gestion_locative": 0.0,
+    "taux_occupation_an1": 0.5913978494623656
+   },
+   "associes": [
+    {
+     "nom": "Associé A",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    },
+    {
+     "nom": "Associé B",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    }
+   ],
+   "fiscal": {
+    "taux_prelevements_sociaux": 0.172,
+    "taux_csg_deductible": 0.068,
+    "calendrier_csg_deductible": "n_plus_1",
+    "immeuble_en_psmv": true
+   },
+   "is": {
+    "part_foncier_non_amortissable": 0.2,
+    "duree_amortissement_bati_ans": 30,
+    "duree_amortissement_travaux_ans": 15,
+    "amortir_frais_acquisition": true,
+    "eligible_taux_reduit": true,
+    "plafond_report_deficitaire_is": 1000000.0,
+    "taux_pfu_dividendes": 0.314
+   }
+  },
+  {
+   "code": "affiche_300",
+   "nom": "Prix affiché, 300 k€ de travaux",
+   "description": "Achat au prix affiché (888 590 €), frais de notaire 68 000 €, 300 000 € de travaux, hypothèses prudentes.",
+   "regime": "ir",
+   "mode": "deficit_foncier",
+   "hyp": {
+    "prix_acquisition": 888590.0,
+    "frais_acquisition": 68000.0,
+    "travaux": 300000.0,
+    "apport": 150000.0,
+    "taux_pret_annuel": 0.04,
+    "duree_pret_ans": 20,
+    "taux_assurance_pret_annuel": 0.005,
+    "loyers_annuels_bruts": 89280.0,
+    "taux_vacance": 0.07,
+    "taxe_fonciere_annuelle": 5000.0,
+    "part_tf_refacturee": 0.3,
+    "assurance_immeuble_annuelle": 3600.0,
+    "comptabilite_annuelle": 2500.0,
+    "entretien_annuel": 4800.0,
+    "nb_locaux": 8,
+    "assimiler_assurance_pret_aux_interets": true,
+    "comptabilite_deductible_ir": false,
+    "entretien_deductible_ir": true,
+    "taux_gestion_locative": 0.0,
+    "taux_occupation_an1": 0.5913978494623656
+   },
+   "associes": [
+    {
+     "nom": "Associé A",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    },
+    {
+     "nom": "Associé B",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    }
+   ],
+   "fiscal": {
+    "taux_prelevements_sociaux": 0.172,
+    "taux_csg_deductible": 0.068,
+    "calendrier_csg_deductible": "n_plus_1",
+    "immeuble_en_psmv": true
+   },
+   "is": {
+    "part_foncier_non_amortissable": 0.2,
+    "duree_amortissement_bati_ans": 30,
+    "duree_amortissement_travaux_ans": 15,
+    "amortir_frais_acquisition": true,
+    "eligible_taux_reduit": true,
+    "plafond_report_deficitaire_is": 1000000.0,
+    "taux_pfu_dividendes": 0.314
+   }
+  },
+  {
+   "code": "is",
+   "nom": "Excel, SCI à l'IS",
+   "description": "Les chiffres de l'Excel dans une SCI à l'impôt sur les sociétés (taux réduit de 15 %, amortissements).",
+   "regime": "is",
+   "mode": "aucun",
+   "hyp": {
+    "prix_acquisition": 700000.0,
+    "frais_acquisition": 56000.0,
+    "travaux": 150000.0,
+    "apport": 150000.0,
+    "taux_pret_annuel": 0.04,
+    "duree_pret_ans": 20,
+    "taux_assurance_pret_annuel": 0.0023,
+    "loyers_annuels_bruts": 89280.0,
+    "taux_vacance": 0.0,
+    "taxe_fonciere_annuelle": 5000.0,
+    "part_tf_refacturee": 0.0,
+    "assurance_immeuble_annuelle": 2400.0,
+    "comptabilite_annuelle": 0.0,
+    "entretien_annuel": 4800.0,
+    "nb_locaux": 7,
+    "assimiler_assurance_pret_aux_interets": true,
+    "comptabilite_deductible_ir": false,
+    "entretien_deductible_ir": true,
+    "taux_gestion_locative": 0.0,
+    "taux_occupation_an1": 1.0
+   },
+   "associes": [
+    {
+     "nom": "Associé A",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    },
+    {
+     "nom": "Associé B",
+     "quote_part": 0.5,
+     "tmi": 0.3,
+     "ir_hors_projet_annuel": 15000.0,
+     "plafond_deficit_rg": 10700.0,
+     "depenses_malraux_deja_retenues": 0.0
+    }
+   ],
+   "fiscal": {
+    "taux_prelevements_sociaux": 0.172,
+    "taux_csg_deductible": 0.068,
+    "calendrier_csg_deductible": "n_plus_1",
+    "immeuble_en_psmv": true
+   },
+   "is": {
+    "part_foncier_non_amortissable": 0.2,
+    "duree_amortissement_bati_ans": 30,
+    "duree_amortissement_travaux_ans": 15,
+    "amortir_frais_acquisition": true,
+    "eligible_taux_reduit": true,
+    "plafond_report_deficitaire_is": 1000000.0,
+    "taux_pfu_dividendes": 0.314
+   }
+  }
+ ],
+ "taux_actualisation": 0.04
+}</script>
+<script>/* Moteur du simulateur : traduction ligne à ligne de src/immo/simulation.py, credit.py, fiscalite.py, malraux.py.
+ * Les noms de champs sont ceux du moteur Python. tests/test_simulateur.py vérifie que les deux moteurs
+ * donnent les mêmes résultats (au centime) sur une série de cas, et que PARAMS égale les paramètres archivés.
+ * Calcul en nombres flottants (le moteur Python est en Decimal) : écart de l'ordre de 1e-9 €.
+ */
+(function (racine) {
+  "use strict";
+
+  // Paramètres légaux archivés (src/immo/params/) : textes dans juridique/textes/.
+  const PARAMS = {
+    MALRAUX_TAUX_PSMV: 0.30,          // CGI art. 199 tervicies III al. 2
+    MALRAUX_TAUX_AUTRE: 0.22,         // CGI art. 199 tervicies III al. 1
+    MALRAUX_PLAFOND_DEPENSES: 400000, // CGI art. 199 tervicies II bis et V bis
+    IS_TAUX_NORMAL: 0.25,             // CGI art. 219 I
+    IS_TAUX_REDUIT: 0.15,             // CGI art. 219 I b
+    IS_PLAFOND_TAUX_REDUIT: 42500,    // CGI art. 219 I b
+    DEFICIT_FONCIER_PLAFOND: 10700,   // CGI art. 156 I 3°
+    DEFICIT_FONCIER_PLAFOND_ENERGETIQUE: 21400,
+    FORFAIT_GESTION_PAR_LOCAL: 20,    // CGI art. 31 I 1° e
+  };
+
+  // ---------------------------------------------------------------- crédit (credit.py)
+
+  function mensualiteHorsAssurance(capital, tauxAnnuel, dureeMois) {
+    if (tauxAnnuel === 0) return capital / dureeMois;
+    const t = tauxAnnuel / 12;
+    const facteur = Math.pow(1 + t, dureeMois);
+    return capital * t * facteur / (facteur - 1);
+  }
+
+  function tableauAmortissement(capital, tauxAnnuel, dureeMois, assuranceMensuelle) {
+    const m = mensualiteHorsAssurance(capital, tauxAnnuel, dureeMois);
+    const t = tauxAnnuel / 12;
+    let restant = capital;
+    const lignes = [];
+    for (let n = 1; n <= dureeMois; n++) {
+      const interets = restant * t;
+      const amorti = n < dureeMois ? m - interets : restant;
+      restant = restant - amorti;
+      lignes.push({ numero: n, interets, capital: amorti, assurance: assuranceMensuelle, capital_restant: restant });
+    }
+    return lignes;
+  }
+
+  // ---------------------------------------------------------------- fiscalité (fiscalite.py, malraux.py)
+
+  function arrondiEuro(x) {
+    // ROUND_HALF_UP à l'euro ; on neutralise d'abord le bruit des flottants (1e-6 €).
+    const propre = Math.round(x * 1e6) / 1e6;
+    return Math.sign(propre) * Math.floor(Math.abs(propre) + 0.5);
+  }
+
+  function impotSocietes(benefice, eligibleTauxReduit) {
+    if (benefice <= 0) return 0;
+    const base = arrondiEuro(benefice);
+    if (!eligibleTauxReduit) return base * PARAMS.IS_TAUX_NORMAL;
+    const reduite = Math.min(base, PARAMS.IS_PLAFOND_TAUX_REDUIT);
+    const normale = Math.max(0, base - PARAMS.IS_PLAFOND_TAUX_REDUIT);
+    return reduite * PARAMS.IS_TAUX_REDUIT + normale * PARAMS.IS_TAUX_NORMAL;
+  }
+
+  function forfaitGestionFoncier(nbLocaux) {
+    return PARAMS.FORFAIT_GESTION_PAR_LOCAL * nbLocaux;
+  }
+
+  function ventilerRevenusFonciers(loyers, chargesHorsInterets, interets, plafondRevenuGlobal) {
+    if (loyers >= interets) {
+      const solde = (loyers - interets) - chargesHorsInterets;
+      if (solde >= 0) return { revenu_net_imposable: solde, deficit_imputable_revenu_global: 0, deficit_reportable_revenus_fonciers: 0 };
+      const total = -solde;
+      const rg = Math.min(total, plafondRevenuGlobal);
+      return { revenu_net_imposable: 0, deficit_imputable_revenu_global: rg, deficit_reportable_revenus_fonciers: total - rg };
+    }
+    const excedent = interets - loyers;
+    const rg = Math.min(chargesHorsInterets, plafondRevenuGlobal);
+    return { revenu_net_imposable: 0, deficit_imputable_revenu_global: rg, deficit_reportable_revenus_fonciers: excedent + (chargesHorsInterets - rg) };
+  }
+
+  function reductionMalraux(depenses, psmv, dejaRetenues) {
+    const restant = Math.max(0, PARAMS.MALRAUX_PLAFOND_DEPENSES - dejaRetenues);
+    return Math.min(depenses, restant) * (psmv ? PARAMS.MALRAUX_TAUX_PSMV : PARAMS.MALRAUX_TAUX_AUTRE);
+  }
+
+  // ---------------------------------------------------------------- simulation (simulation.py)
+
+  function coutTotal(h) { return h.prix_acquisition + h.frais_acquisition + h.travaux; }
+  function capitalEmprunte(h) { return coutTotal(h) - h.apport; }
+
+  function valider(h, associes) {
+    const err = [];
+    if (!(h.prix_acquisition > 0)) err.push("Le prix doit être positif.");
+    if (capitalEmprunte(h) < 0) err.push("L'apport dépasse le coût total.");
+    for (const c of ["taux_pret_annuel", "taux_assurance_pret_annuel", "taux_vacance", "part_tf_refacturee", "taux_gestion_locative", "taux_occupation_an1"]) {
+      const v = h[c] ?? 0;
+      if (!(v >= 0 && v <= 1)) err.push(`${c} doit être entre 0 et 100 %.`);
+    }
+    if (!(Number.isInteger(h.duree_pret_ans) && h.duree_pret_ans > 0)) err.push("La durée du prêt doit être un nombre entier d'années.");
+    if (associes) {
+      const somme = associes.reduce((s, a) => s + a.quote_part, 0);
+      if (Math.abs(somme - 1) > 1e-9) err.push(`Les parts des associés font ${(somme * 100).toFixed(1).replace(".", ",")} % au lieu de 100 %.`);
+      const noms = new Set(associes.map(a => a.nom));
+      if (noms.size !== associes.length) err.push("Deux associés portent le même nom.");
+    }
+    return err;
+  }
+
+  function tableauPret(h) {
+    const c = capitalEmprunte(h);
+    if (c <= 0) return [];
+    return tableauAmortissement(c, h.taux_pret_annuel, h.duree_pret_ans * 12, c * h.taux_assurance_pret_annuel / 12);
+  }
+
+  function fluxDetteAnnee(tableau, an) {
+    const debut = 12 * (an - 1) + 1, fin = 12 * an;
+    const tranche = tableau.filter(e => e.numero >= debut && e.numero <= fin);
+    if (!tranche.length) return { service: 0, interets: 0, assurance: 0, capital: 0, crd: 0 };
+    let interets = 0, assurance = 0, capital = 0;
+    for (const e of tranche) { interets += e.interets; assurance += e.assurance; capital += e.capital; }
+    return { service: interets + assurance + capital, interets, assurance, capital, crd: tranche[tranche.length - 1].capital_restant };
+  }
+
+  function chargesAnnee(h, an) {
+    const occ = an === 1 ? h.taux_occupation_an1 : 1 - h.taux_vacance;
+    const loyers = h.loyers_annuels_bruts * occ;
+    const tf = h.taxe_fonciere_annuelle * (1 - h.part_tf_refacturee);
+    const gestion = loyers * (h.taux_gestion_locative || 0);
+    const cash = tf + h.assurance_immeuble_annuelle + h.comptabilite_annuelle + gestion + h.entretien_annuel;
+    const compta = h.comptabilite_deductible_ir ? h.comptabilite_annuelle : 0;
+    const entretien = h.entretien_deductible_ir ? h.entretien_annuel : 0;
+    const deductibles = tf + h.assurance_immeuble_annuelle + compta + gestion + entretien;
+    return { loyers, cash, deductibles };
+  }
+
+  function consommerFifo(file, capacite, an, dureeMax) {
+    let expire = 0;
+    while (file.length && an - file[0][0] > dureeMax) expire += file.shift()[1];
+    let impute = 0, reste = capacite;
+    while (reste > 0 && file.length) {
+      const [origine, montant] = file[0];
+      const utilise = Math.min(reste, montant);
+      impute += utilise;
+      reste -= utilise;
+      if (utilise === montant) file.shift(); else file[0] = [origine, montant - utilise];
+    }
+    let stock = 0;
+    for (const [, m] of file) stock += m;
+    return { impute, stock, expire };
+  }
+
+  function dscr(noi, service) { return service === 0 ? null : noi / service; }
+
+  function synthese(regime, h, resultats, parAssocie) {
+    const r1 = resultats[0];
+    return {
+      regime, cout_total: coutTotal(h), capital_emprunte: capitalEmprunte(h),
+      rendement_brut_prix: h.loyers_annuels_bruts / h.prix_acquisition,
+      rendement_brut_cout: h.loyers_annuels_bruts / coutTotal(h),
+      dscr_an1: dscr(r1.loyers_encaisses - r1.charges_exploitation, r1.service_dette),
+      resultats, par_associe: parAssocie || null,
+    };
+  }
+
+  /* options : taux_prelevements_sociaux, taux_csg_deductible, calendrier_csg_deductible ("n_plus_1" | "annee_courante"),
+     mode_travaux ("aucun" | "deficit_foncier" | "malraux"), immeuble_en_psmv (bool). */
+  function simulerIR(h, associes, horizon, o) {
+    const tableau = tableauPret(h);
+    const reportsRf = {}, reportsMal = {}, csgAttente = {}, hist = {};
+    for (const a of associes) { reportsRf[a.nom] = []; reportsMal[a.nom] = []; csgAttente[a.nom] = 0; hist[a.nom] = []; }
+    const resultats = [];
+
+    for (let an = 1; an <= horizon; an++) {
+      const d = fluxDetteAnnee(tableau, an);
+      const c = chargesAnnee(h, an);
+      let posteInterets, posteCharges;
+      if (h.assimiler_assurance_pret_aux_interets) { posteInterets = d.interets + d.assurance; posteCharges = c.deductibles; }
+      else { posteInterets = d.interets; posteCharges = c.deductibles + d.assurance; }
+
+      const travauxDed = (an === 1 && o.mode_travaux === "deficit_foncier") ? h.travaux : 0;
+      let impotTotal = 0, cfTotal = 0, stockRfTotal = 0, malExpireAn = 0;
+
+      for (const a of associes) {
+        const qp = a.quote_part;
+        const forfait = forfaitGestionFoncier(h.nb_locaux) * qp;
+        const v = ventilerRevenusFonciers(c.loyers * qp, (posteCharges + travauxDed) * qp + forfait, posteInterets * qp, a.plafond_deficit_rg);
+        if (v.deficit_reportable_revenus_fonciers > 0) reportsRf[a.nom].push([an, v.deficit_reportable_revenus_fonciers]);
+        const rf = consommerFifo(reportsRf[a.nom], v.revenu_net_imposable, an, 10);
+        const rfImposable = v.revenu_net_imposable - rf.impute;
+
+        const irProjet = rfImposable * a.tmi;
+        const psProjet = rfImposable * o.taux_prelevements_sociaux;
+
+        const csgGeneree = rfImposable * o.taux_csg_deductible;
+        let csgPayee;
+        if (o.calendrier_csg_deductible === "n_plus_1") { csgPayee = csgAttente[a.nom]; csgAttente[a.nom] = csgGeneree; }
+        else csgPayee = csgGeneree;
+
+        const irAvant = a.ir_hors_projet_annuel + irProjet;
+        const ecoRg = Math.min(v.deficit_imputable_revenu_global * a.tmi, a.ir_hors_projet_annuel);
+        const ecoCsg = Math.min(csgPayee * a.tmi, Math.max(0, irAvant - ecoRg));
+
+        if (an === 1 && o.mode_travaux === "malraux") {
+          const red = reductionMalraux(h.travaux * qp, o.immeuble_en_psmv, a.depenses_malraux_deja_retenues || 0);
+          if (red > 0) reportsMal[a.nom].push([an, red]);
+        }
+        const irDisponible = Math.max(0, irAvant - ecoRg - ecoCsg);
+        const mal = consommerFifo(reportsMal[a.nom], irDisponible, an, 3);
+
+        const impotNet = irProjet + psProjet - ecoRg - ecoCsg - mal.impute;
+        const cf = (c.loyers - c.cash - d.service) * qp - impotNet;
+        hist[a.nom].push({
+          annee: an, nom: a.nom, revenu_foncier_imposable: rfImposable, ir_projet: irProjet, ps_projet: psProjet,
+          economie_deficit_rg: ecoRg, economie_csg_deductible: ecoCsg, malraux_impute: mal.impute,
+          malraux_reporte_fin: mal.stock, malraux_expire: mal.expire, deficit_rf_reportable_fin: rf.stock,
+          impot_net: impotNet, cashflow_annuel: cf,
+        });
+        impotTotal += impotNet; cfTotal += cf; stockRfTotal += rf.stock; malExpireAn += mal.expire;
+      }
+      resultats.push({
+        annee: an, loyers_encaisses: c.loyers, charges_exploitation: c.cash, service_dette: d.service,
+        interets: d.interets, assurance_pret: d.assurance, capital_amorti: d.capital, impot_net: impotTotal,
+        cashflow_annuel: cfTotal, capital_restant_du: d.crd, deficit_reportable_fin: stockRfTotal, malraux_expire: malExpireAn,
+      });
+    }
+    return synthese(`SCI IR (${o.mode_travaux})`, h, resultats, hist);
+  }
+
+  /* p : part_foncier_non_amortissable, duree_amortissement_bati_ans, duree_amortissement_travaux_ans,
+     amortir_frais_acquisition, eligible_taux_reduit, plafond_report_deficitaire_is, taux_pfu_dividendes. */
+  function simulerIS(h, horizon, p) {
+    const tableau = tableauPret(h);
+    const coutImmo = h.prix_acquisition + (p.amortir_frais_acquisition ? h.frais_acquisition : 0);
+    const foncier = coutImmo * p.part_foncier_non_amortissable;
+    const dotBati = (coutImmo - foncier) / p.duree_amortissement_bati_ans;
+    const dotTravaux = h.travaux / p.duree_amortissement_travaux_ans;
+    let vnc = coutImmo + h.travaux, amortCumul = 0, reportIs = 0, ran = 0, tresorerie = 0;
+    const resultats = [];
+
+    for (let an = 1; an <= horizon; an++) {
+      const d = fluxDetteAnnee(tableau, an);
+      const c = chargesAnnee(h, an);
+      const amort = (an <= p.duree_amortissement_bati_ans ? dotBati : 0) + (an <= p.duree_amortissement_travaux_ans ? dotTravaux : 0);
+      const fraisAn1 = (an === 1 && !p.amortir_frais_acquisition) ? h.frais_acquisition : 0;
+      vnc = Math.max(foncier, vnc - amort);
+      amortCumul += amort;
+
+      const res = c.loyers - c.cash - (d.interets + d.assurance) - amort - fraisAn1;
+      let imposable;
+      if (res < 0) { reportIs += -res; imposable = 0; }
+      else {
+        const plaf = p.plafond_report_deficitaire_is;
+        const plafondImputation = plaf + 0.5 * Math.max(0, res - plaf);
+        const impute = Math.min(reportIs, res, plafondImputation);
+        reportIs -= impute;
+        imposable = res - impute;
+      }
+      const is = impotSocietes(imposable, p.eligible_taux_reduit);
+      const net = res - is;
+      const cf = c.loyers - c.cash - d.service - is;
+
+      ran += net;
+      tresorerie += cf;
+      const divBrut = Math.min(Math.max(0, ran), Math.max(0, tresorerie));
+      ran -= divBrut;
+      tresorerie -= divBrut;
+      resultats.push({
+        annee: an, loyers_encaisses: c.loyers, charges_exploitation: c.cash, service_dette: d.service,
+        interets: d.interets, assurance_pret: d.assurance, capital_amorti: d.capital, impot_net: is,
+        cashflow_annuel: cf, capital_restant_du: d.crd, deficit_reportable_fin: reportIs, malraux_expire: 0,
+        valeur_nette_comptable: vnc, amortissements_cumules: amortCumul, resultat_net_comptable: net,
+        dividende_brut_distribuable: divBrut, dividende_net_pfu: divBrut * (1 - p.taux_pfu_dividendes),
+        tresorerie_bloquee_fin: tresorerie,
+      });
+    }
+    return synthese("SCI IS", h, resultats, null);
+  }
+
+  function van(flux, taux) {
+    let total = 0;
+    flux.forEach((f, t) => { total += f / Math.pow(1 + taux, t); });
+    return total;
+  }
+
+  function comparerMalrauxDeficit(sAucun, sDeficit, sMalraux, taux) {
+    const ecoDf = [0, ...sAucun.resultats.map((r, i) => r.impot_net - sDeficit.resultats[i].impot_net)];
+    const ecoMal = [0, ...sAucun.resultats.map((r, i) => r.impot_net - sMalraux.resultats[i].impot_net)];
+    return {
+      taux_actualisation: taux,
+      van_economie_deficit_foncier: van(ecoDf, taux),
+      van_economie_malraux: van(ecoMal, taux),
+      malraux_expire_total: sMalraux.resultats.reduce((s, r) => s + r.malraux_expire, 0),
+    };
+  }
+
+  const Moteur = {
+    PARAMS, mensualiteHorsAssurance, tableauAmortissement, impotSocietes, ventilerRevenusFonciers, reductionMalraux,
+    coutTotal, capitalEmprunte, valider, simulerIR, simulerIS, van, comparerMalrauxDeficit,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = Moteur;
+  else racine.Moteur = Moteur;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+</script>
+<script>/* Interface du simulateur : réglages, résultats, graphiques, comparaison, partage. Tous les calculs passent par Moteur. */
+(function () {
+  "use strict";
+  const DONNEES = JSON.parse(document.getElementById("donnees").textContent);
+  const SCENARIOS = DONNEES.scenarios;
+  const PAR_CODE = Object.fromEntries(SCENARIOS.map(s => [s.code, s]));
+  const HORIZON = 20;
+  const BLEU = "#257de0", ORANGE = "#f47230", AQUA = "#00b894", JAUNE = "#f2a600", ROUGE = "#ec4647";
+  const ENCRE = "#1f1f1f", ENCRE2 = "#5c5c5c", GRILLE = "#e6e6e6", GRIS = "#8a8a8a";
+  const COULEURS = [BLEU, ORANGE, AQUA, JAUNE];
+  const $ = s => document.querySelector(s);
+
+  // ------------------------------------------------------------ formats
+
+  const nf0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+  // Espace insécable classique : l'espace fine (U+202F) disparaît en gras avec certaines polices.
+  const moins = s => s.replace(/^-/, "−").replace(/\u202f/g, "\u00a0");
+  function eur(v) { const r = Math.round(v); return moins(nf0.format(r === 0 ? 0 : r)) + "\u00a0€"; }
+  function eurSigne(v) { const r = Math.round(v); return (r > 0 ? "+" : "") + eur(r); }
+  function pct(v, d = 1) {
+    return moins(new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: d }).format(v * 100)) + "\u00a0%";
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  const copie = o => JSON.parse(JSON.stringify(o));
+
+  // ------------------------------------------------------------ réglages
+
+  const CHAMPS = [
+    { g: "achat", cle: "prix_acquisition", lib: "Prix d'achat", t: "eur", min: 400000, max: 1000000, pas: 5000,
+      aide: "Offre envisagée par Associé A : 700 000 €. Prix affiché : 888 590 € honoraires inclus (annonce)." },
+    { g: "achat", cle: "frais_acquisition", lib: "Frais de notaire", t: "eur", min: 0, max: 120000, pas: 1000,
+      aide: "Les droits de mutation calculés font 44 230 € à 700 000 € ; le reste (émoluments, débours) n'est pas détaillé tant qu'on n'a pas le décompte du notaire." },
+    { g: "achat", cle: "travaux", lib: "Travaux", t: "eur", min: 0, max: 600000, pas: 5000,
+      aide: "Aucun devis. Le centre historique protégé encadre les travaux (avis de l'Architecte des Bâtiments de France)." },
+    { g: "achat", cle: "apport", lib: "Apport", t: "eur", min: 0, max: 600000, pas: 5000,
+      aide: "Argent mis au départ. Le reste du coût total est emprunté." },
+    { g: "pret", cle: "taux_pret_annuel", lib: "Taux du prêt", t: "pct", min: 0, max: 0.07, pas: 0.0005,
+      aide: "Taux de l'Excel, sans offre de banque." },
+    { g: "pret", cle: "duree_pret_ans", lib: "Durée du prêt", t: "ans", min: 10, max: 25, pas: 1, aide: "En années." },
+    { g: "pret", cle: "taux_assurance_pret_annuel", lib: "Assurance du prêt", t: "pct", min: 0, max: 0.01, pas: 0.0005,
+      aide: "Par an, sur le capital emprunté. Dépend de l'âge et de la santé des emprunteurs." },
+    { g: "loyers", cle: "loyers_annuels_bruts", lib: "Loyers par mois, tout loué", t: "mois", min: 24000, max: 144000, pas: 600,
+      aide: "Montant de l'Excel pour 7 lots. Aucun bail ni état locatif n'a été vu : c'est le réglage le plus important à vérifier." },
+    { g: "loyers", cle: "taux_vacance", lib: "Loyers perdus en moyenne", t: "pct", min: 0, max: 0.3, pas: 0.01,
+      aide: "Logements vides entre deux locataires, impayés. S'applique à partir de l'année 2." },
+    { g: "loyers", cle: "taux_occupation_an1", lib: "Loyers encaissés l'année des travaux", t: "pct", min: 0, max: 1, pas: 0.01,
+      aide: "Part des loyers qui rentre la première année. Prudent : les 2 commerces de l'Excel et le seul logement loué aujourd'hui." },
+    { g: "charges", cle: "taxe_fonciere_annuelle", lib: "Taxe foncière", t: "eur", min: 0, max: 15000, pas: 100,
+      aide: "Par an. Chiffre de l'Excel, non vérifié : demander l'avis de taxe foncière." },
+    { g: "charges", cle: "part_tf_refacturee", lib: "Part de taxe foncière remboursée par les commerçants", t: "pct", min: 0, max: 1, pas: 0.05,
+      aide: "Seulement si les baux commerciaux le prévoient. Inconnu sans les baux." },
+    { g: "charges", cle: "assurance_immeuble_annuelle", lib: "Assurance de l'immeuble", t: "eur", min: 0, max: 10000, pas: 100, aide: "Par an." },
+    { g: "charges", cle: "comptabilite_annuelle", lib: "Comptable", t: "eur", min: 0, max: 6000, pas: 100,
+      aide: "Par an. Absent de l'Excel ; indispensable pour une SCI à l'IS." },
+    { g: "charges", cle: "entretien_annuel", lib: "Entretien", t: "eur", min: 0, max: 20000, pas: 100, aide: "Par an." },
+    { g: "charges", cle: "taux_gestion_locative", lib: "Gestion par une agence", t: "pct", min: 0, max: 0.1, pas: 0.005,
+      aide: "En % des loyers encaissés, si une agence gère les locations." },
+  ];
+  const GROUPES = { achat: "L'achat", pret: "Le prêt", loyers: "Les loyers", charges: "Les charges" };
+  const REGIMES = [
+    { v: "ir:aucun", lib: "SCI à l'impôt sur le revenu", sous: "Sans avantage lié aux travaux." },
+    { v: "ir:deficit_foncier", lib: "IR + déficit foncier", sous: "Les travaux sont déduits des loyers, puis des autres revenus." },
+    { v: "ir:malraux", lib: "IR + Malraux", sous: "Réduction d'impôt sur les travaux, sous conditions strictes." },
+    { v: "is", lib: "SCI à l'impôt sur les sociétés", sous: "La SCI paie l'impôt et amortit l'immeuble." },
+  ];
+
+  let etat, modifie = false, epingles = [];
+
+  function depuisScenario(code) {
+    const s = copie(PAR_CODE[code]);
+    return { code: s.code, nom: s.nom, regime: s.regime, mode: s.mode, hyp: s.hyp, associes: s.associes, fiscal: s.fiscal, is: s.is };
+  }
+
+  function affiche(champ, v) {
+    if (champ.t === "pct") return +(v * 100).toFixed(2);
+    if (champ.t === "mois") return Math.round(v / 12);
+    return Math.round(v);
+  }
+  function interne(champ, v) {
+    if (champ.t === "pct") return v / 100;
+    if (champ.t === "mois") return v * 12;
+    return champ.t === "ans" ? Math.round(v) : v;
+  }
+  function unite(champ) { return champ.t === "pct" ? "%" : champ.t === "ans" ? "ans" : champ.t === "mois" ? "€/mois" : "€"; }
+
+  function repere(champ) {
+    const e = PAR_CODE.excel.hyp[champ.cle], p = PAR_CODE.prudent_150.hyp[champ.cle];
+    const f = v => champ.t === "pct" ? pct(v, 2) : champ.t === "mois" ? eur(v / 12) : champ.t === "ans" ? `${v} ans` : eur(v);
+    return e === p ? `Excel et prudent : ${f(e)}` : `Excel : ${f(e)} · prudent : ${f(p)}`;
+  }
+
+  function construireReglages() {
+    const regimes = REGIMES.map(r => `<label class="regime"><input type="radio" name="regime" value="${r.v}"><span><b>${esc(r.lib)}</b><br><small>${esc(r.sous)}</small></span></label>`).join("");
+    let html = `<details open class="groupe"><summary>Le régime fiscal</summary>${regimes}
+      <label class="case" id="opt-psmv"><input type="checkbox" data-fiscal="immeuble_en_psmv"> Immeuble dans le plan de sauvegarde approuvé (Malraux à 30 % au lieu de 22 %)</label>
+      <label class="case" id="opt-reduit"><input type="checkbox" data-is="eligible_taux_reduit"> IS au taux réduit de 15 % (conditions : associés personnes physiques à 75 %, capital libéré)</label>
+      </details>`;
+    for (const [g, titre] of Object.entries(GROUPES)) {
+      html += `<details open class="groupe"><summary>${titre}</summary>`;
+      for (const c of CHAMPS.filter(c => c.g === g)) {
+        html += `<div class="champ"><div class="ligne"><label for="c-${c.cle}">${esc(c.lib)}</label>
+          <span class="saisie"><input type="number" id="c-${c.cle}" data-cle="${c.cle}" step="${c.t === "pct" ? +(c.pas * 100).toFixed(3) : c.t === "mois" ? 50 : c.pas}"><span class="u">${unite(c)}</span></span></div>
+          <input type="range" data-cle="${c.cle}" min="${affiche(c, c.min)}" max="${affiche(c, c.max)}" step="${c.t === "pct" ? +(c.pas * 100).toFixed(3) : c.t === "mois" ? 50 : c.pas}" aria-label="${esc(c.lib)}">
+          <p class="aide">${esc(c.aide)} <span class="repere">${esc(repere(c))}</span></p></div>`;
+      }
+      html += `</details>`;
+    }
+    html += `<details open class="groupe"><summary>Les associés</summary>
+      <p class="aide"><b>Prénoms, parts, taux et impôts sont des hypothèses à remplacer.</b> Chaque associé est imposé sur sa part, à son taux marginal. L'« impôt payé par ailleurs » limite l'économie d'impôt : on ne peut pas économiser plus d'impôt qu'on n'en paie. Ces chiffres sont des hypothèses tant qu'on n'a pas les avis d'imposition.</p>
+      <table class="associes"><thead><tr><th>Nom</th><th>Part</th><th>Taux marginal</th><th>Impôt payé par ailleurs (€/an)</th><th></th></tr></thead><tbody id="lignes-associes"></tbody></table>
+      <button type="button" id="ajout-associe" class="petit">+ Ajouter un associé</button>
+      <label class="case"><input type="checkbox" id="plafond-energie"> Travaux de rénovation énergétique (déficit imputable jusqu'à 21 400 €/an au lieu de 10 700 €, jusqu'au 31/12/2027)</label>
+      </details>
+      <details class="groupe"><summary>Réglages avancés</summary>
+      <div class="avance">
+        <label>Prélèvements sociaux sur les loyers <span class="saisie"><input type="number" step="0.1" data-fiscal-pct="taux_prelevements_sociaux"><span class="u">%</span></span></label>
+        <label>Part de CSG déductible <span class="saisie"><input type="number" step="0.1" data-fiscal-pct="taux_csg_deductible"><span class="u">%</span></span></label>
+        <label>CSG déduite <select data-fiscal="calendrier_csg_deductible"><option value="n_plus_1">l'année suivante</option><option value="annee_courante">la même année</option></select></label>
+        <label>Nombre de locaux (forfait de 20 € par local) <span class="saisie"><input type="number" step="1" min="1" data-hyp-int="nb_locaux"></span></label>
+        <label class="case"><input type="checkbox" data-hyp="assimiler_assurance_pret_aux_interets"> Assurance du prêt traitée comme des intérêts</label>
+        <label class="case"><input type="checkbox" data-hyp="comptabilite_deductible_ir"> Comptable déductible à l'IR</label>
+        <label class="case"><input type="checkbox" data-hyp="entretien_deductible_ir"> Entretien déductible à l'IR</label>
+        <p class="aide"><b>SCI à l'IS</b> (durées d'amortissement : hypothèses)</p>
+        <label>Part du prix pour le terrain (non amortie) <span class="saisie"><input type="number" step="1" data-is-pct="part_foncier_non_amortissable"><span class="u">%</span></span></label>
+        <label>Amortissement du bâti <span class="saisie"><input type="number" step="1" min="1" data-is-int="duree_amortissement_bati_ans"><span class="u">ans</span></span></label>
+        <label>Amortissement des travaux <span class="saisie"><input type="number" step="1" min="1" data-is-int="duree_amortissement_travaux_ans"><span class="u">ans</span></span></label>
+        <label class="case"><input type="checkbox" data-is="amortir_frais_acquisition"> Frais de notaire amortis avec le bâti (sinon déduits l'année 1)</label>
+        <label>Impôt sur les dividendes (flat tax) <span class="saisie"><input type="number" step="0.1" data-is-pct="taux_pfu_dividendes"><span class="u">%</span></span></label>
+      </div></details>`;
+    $("#reglages").innerHTML = html;
+    $("#scenarios").innerHTML = SCENARIOS.map(s => `<button type="button" data-scenario="${s.code}" title="${esc(s.description)}">${esc(s.nom)}</button>`).join("");
+  }
+
+  function remplirReglages() {
+    for (const c of CHAMPS) for (const el of document.querySelectorAll(`[data-cle="${c.cle}"]`)) el.value = affiche(c, etat.hyp[c.cle]);
+    for (const el of document.querySelectorAll("input[name=regime]")) el.checked = el.value === (etat.regime === "is" ? "is" : `ir:${etat.mode}`);
+    for (const el of document.querySelectorAll("[data-fiscal]")) {
+      if (el.type === "checkbox") el.checked = etat.fiscal[el.dataset.fiscal]; else el.value = etat.fiscal[el.dataset.fiscal];
+    }
+    for (const el of document.querySelectorAll("[data-fiscal-pct]")) el.value = +(etat.fiscal[el.dataset.fiscalPct] * 100).toFixed(2);
+    for (const el of document.querySelectorAll("[data-is]")) el.checked = etat.is[el.dataset.is];
+    for (const el of document.querySelectorAll("[data-is-pct]")) el.value = +(etat.is[el.dataset.isPct] * 100).toFixed(2);
+    for (const el of document.querySelectorAll("[data-is-int]")) el.value = etat.is[el.dataset.isInt];
+    for (const el of document.querySelectorAll("[data-hyp]")) el.checked = etat.hyp[el.dataset.hyp];
+    for (const el of document.querySelectorAll("[data-hyp-int]")) el.value = etat.hyp[el.dataset.hypInt];
+    $("#plafond-energie").checked = etat.associes.some(a => a.plafond_deficit_rg > Moteur.PARAMS.DEFICIT_FONCIER_PLAFOND);
+    $("#lignes-associes").innerHTML = etat.associes.map((a, i) => `<tr>
+      <td><input type="text" data-associe="${i}" data-champ="nom" value="${esc(a.nom)}"></td>
+      <td><span class="saisie"><input type="number" step="1" min="0" max="100" data-associe="${i}" data-champ="quote_part" value="${+(a.quote_part * 100).toFixed(2)}"><span class="u">%</span></span></td>
+      <td><select data-associe="${i}" data-champ="tmi">${[0, 0.11, 0.30, 0.41, 0.45].map(t => `<option value="${t}"${Math.abs(t - a.tmi) < 1e-9 ? " selected" : ""}>${pct(t, 0)}</option>`).join("")}</select></td>
+      <td><input type="number" step="500" min="0" data-associe="${i}" data-champ="ir_hors_projet_annuel" value="${Math.round(a.ir_hors_projet_annuel)}"></td>
+      <td>${etat.associes.length > 1 ? `<button type="button" class="petit" data-retirer="${i}" aria-label="Retirer">×</button>` : ""}</td></tr>`).join("");
+    $("#opt-psmv").style.display = etat.regime === "ir" && etat.mode === "malraux" ? "" : "none";
+    $("#opt-reduit").style.display = etat.regime === "is" ? "" : "none";
+    for (const b of document.querySelectorAll("[data-scenario]")) b.classList.toggle("actif", b.dataset.scenario === etat.code && !modifie);
+  }
+
+  function changer() {
+    if (!modifie) { modifie = true; etat.nom = PAR_CODE[etat.code] ? `${PAR_CODE[etat.code].nom} (modifié)` : etat.nom; }
+    remplirReglages();
+    rendre();
+  }
+
+  function brancher() {
+    const r = $("#reglages");
+    r.addEventListener("input", e => {
+      const el = e.target;
+      if (el.dataset.cle) {
+        const c = CHAMPS.find(c => c.cle === el.dataset.cle);
+        const v = parseFloat(el.value);
+        if (Number.isNaN(v)) return;
+        etat.hyp[c.cle] = interne(c, v);
+        for (const autre of document.querySelectorAll(`[data-cle="${c.cle}"]`)) if (autre !== el) autre.value = el.value;
+        if (!modifie) { modifie = true; etat.nom = `${PAR_CODE[etat.code]?.nom || etat.nom} (modifié)`; for (const b of document.querySelectorAll("[data-scenario]")) b.classList.remove("actif"); }
+        rendre();
+      } else if (el.dataset.associe !== undefined && el.type !== "select-one") {
+        const a = etat.associes[+el.dataset.associe], ch = el.dataset.champ;
+        if (ch === "nom") a.nom = el.value;
+        else { const v = parseFloat(el.value); if (Number.isNaN(v)) return; a[ch] = ch === "quote_part" ? v / 100 : v; }
+        modifie = true;
+        rendre();
+      }
+    });
+    r.addEventListener("change", e => {
+      const el = e.target;
+      const nombre = parseFloat(el.value);
+      if ((el.dataset.fiscalPct || el.dataset.isPct || el.dataset.isInt || el.dataset.hypInt) && !Number.isFinite(nombre)) { remplirReglages(); return; }
+      if (el.name === "regime") { if (el.value === "is") etat.regime = "is"; else { etat.regime = "ir"; etat.mode = el.value.split(":")[1]; } }
+      else if (el.dataset.associe !== undefined && el.dataset.champ === "tmi") etat.associes[+el.dataset.associe].tmi = parseFloat(el.value);
+      else if (el.dataset.fiscal) etat.fiscal[el.dataset.fiscal] = el.type === "checkbox" ? el.checked : el.value;
+      else if (el.dataset.fiscalPct) etat.fiscal[el.dataset.fiscalPct] = parseFloat(el.value) / 100;
+      else if (el.dataset.is) etat.is[el.dataset.is] = el.checked;
+      else if (el.dataset.isPct) etat.is[el.dataset.isPct] = parseFloat(el.value) / 100;
+      else if (el.dataset.isInt) etat.is[el.dataset.isInt] = Math.max(1, Math.round(parseFloat(el.value)));
+      else if (el.dataset.hyp) etat.hyp[el.dataset.hyp] = el.checked;
+      else if (el.dataset.hypInt) etat.hyp[el.dataset.hypInt] = Math.max(1, Math.round(parseFloat(el.value)));
+      else if (el.id === "plafond-energie") for (const a of etat.associes) a.plafond_deficit_rg = el.checked ? Moteur.PARAMS.DEFICIT_FONCIER_PLAFOND_ENERGETIQUE : Moteur.PARAMS.DEFICIT_FONCIER_PLAFOND;
+      else return;
+      changer();
+    });
+    r.addEventListener("click", e => {
+      const el = e.target;
+      if (el.id === "ajout-associe") {
+        if (etat.associes.length >= 4) return;
+        etat.associes.push({ nom: `Associé ${etat.associes.length + 1}`, quote_part: 0, tmi: 0.30, ir_hors_projet_annuel: 15000,
+          plafond_deficit_rg: etat.associes[0].plafond_deficit_rg, depenses_malraux_deja_retenues: 0 });
+        changer();
+      } else if (el.dataset.retirer !== undefined) {
+        etat.associes.splice(+el.dataset.retirer, 1);
+        changer();
+      }
+    });
+    $("#scenarios").addEventListener("click", e => {
+      const code = e.target.dataset.scenario;
+      if (!code) return;
+      etat = depuisScenario(code); modifie = false;
+      remplirReglages(); rendre();
+    });
+    $("#epingler").addEventListener("click", () => {
+      if (epingles.length >= 3) epingles.shift();
+      const libres = COULEURS.slice(1).filter(c => !epingles.some(p => p.couleur === c));
+      epingles.push({ etat: copie(etat), couleur: libres[0] });
+      rendre();
+    });
+    $("#comparaison").addEventListener("click", e => {
+      const i = e.target.dataset.desepingler;
+      if (i === undefined) return;
+      epingles.splice(+i, 1);
+      rendre();
+    });
+    $("#copier").addEventListener("click", async () => {
+      const code = encoder();
+      $("#code").value = code;
+      try { await navigator.clipboard.writeText(code); $("#etat-partage").textContent = "Code copié : collez-le dans un message."; }
+      catch { $("#code").select(); $("#etat-partage").textContent = "Sélectionné : copiez-le (Cmd+C ou Ctrl+C)."; }
+    });
+    $("#charger").addEventListener("click", () => {
+      try { decoder($("#code").value.trim()); $("#etat-partage").textContent = "Scénario chargé."; }
+      catch { $("#etat-partage").textContent = "Ce code n'est pas lisible : vérifiez qu'il est complet."; }
+    });
+    $("#imprimer").addEventListener("click", () => window.print());
+  }
+
+  // ------------------------------------------------------------ partage
+
+  function encoder() {
+    const charge = { v: 1, etat, modifie, epingles: epingles.map(p => ({ etat: p.etat, couleur: p.couleur })) };
+    return "SIM1:" + btoa(unescape(encodeURIComponent(JSON.stringify(charge))));
+  }
+  function decoder(code) {
+    const brut = code.replace(/^.*?SIM1:/s, "").replace(/\s+/g, "");
+    const charge = JSON.parse(decodeURIComponent(escape(atob(brut))));
+    if (charge.v !== 1 || !charge.etat || !charge.etat.hyp) throw new Error("format");
+    etat = charge.etat; modifie = !!charge.modifie; epingles = charge.epingles || [];
+    remplirReglages(); rendre();
+  }
+
+  // ------------------------------------------------------------ calcul
+
+  function calculer(e) {
+    const err = Moteur.valider(e.hyp, e.regime === "ir" ? e.associes : null);
+    if (err.length) return { erreurs: err };
+    const sim = e.regime === "is" ? Moteur.simulerIS(e.hyp, HORIZON, e.is)
+      : Moteur.simulerIR(e.hyp, e.associes, HORIZON, { ...e.fiscal, mode_travaux: e.mode });
+    // À l'IS, on retire aussi la flat tax sur les dividendes distribués l'année, pour comparer à l'IR
+    // ce qui reste après tous les impôts. La trésorerie non distribuée reste dans la SCI.
+    const taxeDiv = x => e.regime === "is" ? x.dividende_brut_distribuable * e.is.taux_pfu_dividendes : 0;
+    const r = sim.resultats.map(x => ({ ...x, impot_total: x.impot_net + taxeDiv(x), reste: x.cashflow_annuel - taxeDiv(x) }));
+    const somme = (n, f) => r.slice(0, n).reduce((s, x) => s + f(x), 0);
+    return {
+      sim, r, erreurs: [],
+      mensualite: r[0].service_dette / 12,
+      mensuel: r.map(x => x.reste / 12),
+      cumul10: somme(10, x => x.reste),
+      capital10: somme(10, x => x.capital_amorti),
+      impot10: somme(10, x => x.impot_total),
+      dividendes10: e.regime === "is" ? somme(10, x => x.dividende_net_pfu) : null,
+    };
+  }
+
+  function libelleRegime(e) {
+    if (e.regime === "is") return `SCI à l'IS${e.is.eligible_taux_reduit ? "" : " (sans taux réduit)"}`;
+    return { aucun: "SCI à l'IR", deficit_foncier: "IR + déficit foncier", malraux: `IR + Malraux ${e.fiscal.immeuble_en_psmv ? "30" : "22"} %` }[e.mode];
+  }
+
+  // ------------------------------------------------------------ graphiques (SVG)
+
+  function pasGrad(etendue, cible = 5) {
+    const brut = etendue / cible, p = Math.pow(10, Math.floor(Math.log10(brut || 1)));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= brut) return m * p;
+    return 10 * p;
+  }
+
+  function courbes(series) {
+    const L = 760, H = 320, g = 70, d = 210, h = 14, b = 30, n = series[0].valeurs.length;
+    const tout = series.flatMap(s => s.valeurs);
+    let vmin = Math.min(0, ...tout), vmax = Math.max(0, ...tout);
+    const pas = pasGrad(vmax - vmin || 1);
+    vmin = Math.floor(vmin / pas) * pas; vmax = Math.ceil(vmax / pas) * pas;
+    if (vmax === vmin) vmax += pas;
+    const x = i => g + (L - g - d) * i / (n - 1), y = v => h + (H - h - b) * (vmax - v) / (vmax - vmin);
+    let o = "";
+    for (let v = vmin; v <= vmax + 1e-9; v += pas) {
+      o += `<line x1="${g}" x2="${L - d}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${Math.abs(v) < 1e-9 ? ENCRE : GRILLE}" stroke-width="${Math.abs(v) < 1e-9 ? 1.2 : 1}"/>`;
+      o += `<text x="${g - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" fill="${ENCRE2}" font-size="11">${eur(v)}</text>`;
+    }
+    for (let i = 0; i < n; i++) if (i === 0 || (i + 1) % 5 === 0)
+      o += `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="${ENCRE2}" font-size="11">An ${i + 1}</text>`;
+    const fins = [];
+    series.forEach(s => {
+      o += `<path d="${s.valeurs.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${s.couleur}" stroke-width="2.2"${s.tirets ? ' stroke-dasharray="6 4"' : ""}/>`;
+      s.valeurs.forEach((v, i) => { o += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.2" fill="${s.couleur}" stroke="#fff" stroke-width="1.5"/>`; });
+      fins.push({ y: y(s.valeurs[n - 1]), s });
+    });
+    fins.sort((a, b2) => a.y - b2.y);
+    for (let i = 1; i < fins.length; i++) if (fins[i].y - fins[i - 1].y < 30) fins[i].y = fins[i - 1].y + 30;
+    for (const f of fins) {
+      o += `<rect x="${L - d + 12}" y="${(f.y - 10).toFixed(1)}" width="9" height="9" rx="2" fill="${f.s.couleur}"/>`;
+      o += `<text x="${L - d + 26}" y="${(f.y - 2).toFixed(1)}" fill="${ENCRE}" font-size="11">${esc(f.s.nom.length > 28 ? f.s.nom.slice(0, 27) + "…" : f.s.nom)}</text>`;
+      o += `<text x="${L - d + 26}" y="${(f.y + 12).toFixed(1)}" fill="${ENCRE}" font-size="11" font-weight="700">${eur(f.s.valeurs[n - 1])} <tspan font-weight="400" fill="${ENCRE2}">· ${esc(f.s.regime)}</tspan></text>`;
+    }
+    o += `<line id="curseur" x1="0" x2="0" y1="${h}" y2="${H - b}" stroke="${GRIS}" stroke-dasharray="3 3" visibility="hidden"/>`;
+    for (let i = 0; i < n; i++) {
+      const l = (L - g - d) / (n - 1);
+      o += `<rect class="zone" data-i="${i}" x="${(x(i) - l / 2).toFixed(1)}" y="${h}" width="${l.toFixed(1)}" height="${H - h - b}" fill="transparent"/>`;
+    }
+    return { svg: `<svg viewBox="0 0 ${L} ${H}" width="100%" role="img" aria-label="Solde mensuel sur 20 ans" font-family="inherit">${o}</svg>`, x };
+  }
+
+  function cascade(r) {
+    const etapes = [
+      ["Loyers encaissés", r.loyers_encaisses, BLEU],
+      ["Charges (taxe, assurance, entretien...)", -r.charges_exploitation, ORANGE],
+      ["Intérêts et assurance du prêt", -(r.interets + r.assurance_pret), ORANGE],
+      ["Capital remboursé (épargne dans l'immeuble)", -r.capital_amorti, AQUA],
+      [r.impot_total >= 0 ? "Impôts" : "Économie d'impôt", -r.impot_total, r.impot_total >= 0 ? ORANGE : BLEU],
+    ];
+    const L = 760, g = 290, d = 110, hb = 28, H = (etapes.length + 1) * hb + 30;
+    let cumul = 0, bas = 0, haut = 0;
+    const barres = etapes.map(([lib, v, c]) => { const a = cumul; cumul += v; bas = Math.min(bas, cumul, a); haut = Math.max(haut, cumul, a); return [lib, v, c, a, cumul]; });
+    const x = v => g + (L - g - d) * (v - bas) / ((haut - bas) || 1);
+    let o = `<line x1="${x(0).toFixed(1)}" x2="${x(0).toFixed(1)}" y1="6" y2="${H - 22}" stroke="${ENCRE}"/>`;
+    barres.forEach(([lib, v, c, a, f], i) => {
+      const yy = 8 + i * hb, x1 = Math.min(x(a), x(f)), w = Math.max(Math.abs(x(f) - x(a)), 1.5);
+      o += `<text x="${g - 10}" y="${yy + 16}" text-anchor="end" fill="${ENCRE}" font-size="12">${esc(lib)}</text>`;
+      o += `<rect x="${x1.toFixed(1)}" y="${yy + 4}" width="${w.toFixed(1)}" height="${hb - 8}" rx="3" fill="${c}"/>`;
+      o += `<text x="${(Math.max(x(a), x(f)) + 6).toFixed(1)}" y="${yy + 16}" fill="${ENCRE}" font-size="12" font-weight="700">${eurSigne(v / 12)}</text>`;
+    });
+    const yy = 8 + etapes.length * hb, x1 = Math.min(x(0), x(cumul)), w = Math.max(Math.abs(x(cumul) - x(0)), 1.5);
+    o += `<text x="${g - 10}" y="${yy + 16}" text-anchor="end" fill="${ENCRE}" font-size="12" font-weight="700">Ce qui reste par mois</text>`;
+    o += `<rect x="${x1.toFixed(1)}" y="${yy + 4}" width="${w.toFixed(1)}" height="${hb - 8}" rx="3" fill="${cumul >= 0 ? "#3b3b3b" : ROUGE}"/>`;
+    o += `<text x="${(Math.max(x(0), x(cumul)) + 6).toFixed(1)}" y="${yy + 16}" fill="${ENCRE}" font-size="12" font-weight="700">${eurSigne(cumul / 12)}</text>`;
+    o += `<text x="${g}" y="${H - 6}" fill="${ENCRE2}" font-size="11">Montants par mois (année 2, moyenne).</text>`;
+    return `<svg viewBox="0 0 ${L} ${H}" width="100%" role="img" aria-label="Où va l'argent" font-family="inherit">${o}</svg>`;
+  }
+
+  function barresTravaux(c) {
+    const lignes = [["Déficit foncier", c.van_economie_deficit_foncier, BLEU], ["Malraux", c.van_economie_malraux, ORANGE]];
+    const L = 760, g = 140, d = 130, hb = 30, H = lignes.length * hb + 10;
+    const vmax = Math.max(1, ...lignes.map(l => l[1]));
+    const x = v => g + (L - g - d) * Math.max(0, v) / vmax;
+    let o = "";
+    lignes.forEach(([lib, v, c2], i) => {
+      const yy = 4 + i * hb;
+      o += `<text x="${g - 10}" y="${yy + 18}" text-anchor="end" fill="${ENCRE}" font-size="12" font-weight="700">${lib}</text>`;
+      o += `<rect x="${g}" y="${yy + 5}" width="${Math.max(x(v) - g, 2).toFixed(1)}" height="${hb - 10}" rx="3" fill="${c2}"/>`;
+      o += `<text x="${(Math.max(x(v), g) + 6).toFixed(1)}" y="${yy + 18}" fill="${ENCRE}" font-size="12" font-weight="700">${eur(v)}</text>`;
+    });
+    return `<svg viewBox="0 0 ${L} ${H}" width="100%" role="img" aria-label="Déficit foncier ou Malraux" font-family="inherit">${o}</svg>`;
+  }
+
+  // ------------------------------------------------------------ rendu
+
+  function tuile(lib, val, sous, alerte) {
+    return `<div class="tuile${alerte ? " alerte" : ""}"><div class="l">${lib}</div><div class="v">${val}</div><div class="l">${sous}</div></div>`;
+  }
+
+  function rendre() {
+    $("#nom-scenario").textContent = etat.nom;
+    $("#regime-scenario").textContent = libelleRegime(etat);
+    const res = calculer(etat);
+    $("#erreurs").innerHTML = res.erreurs.map(e => `<div class="erreur">■ ${esc(e)}</div>`).join("");
+    $("#resultats-corps").style.display = res.erreurs.length ? "none" : "";
+    if (res.erreurs.length) return;
+    const r = res.r, is = etat.regime === "is";
+    $("#resume-mobile").innerHTML = `<span>Année 2 : <b>${eurSigne(res.mensuel[1])}</b>/mois</span><span>10 ans : <b>${eurSigne(res.cumul10)}</b></span>`;
+    $("#tuiles").innerHTML = [
+      tuile("Coût total", eur(res.sim.cout_total), `dont emprunté ${eur(res.sim.capital_emprunte)}`),
+      tuile("Mensualité du prêt", eur(res.mensualite), "assurance comprise"),
+      tuile("Rendement brut", pct(res.sim.rendement_brut_cout), `loyers / coût total (${pct(res.sim.rendement_brut_prix)} sur le prix)`),
+      tuile("Par mois, année 1", eurSigne(res.mensuel[0]), "l'année des travaux", res.mensuel[0] < 0),
+      tuile("Par mois, année 2", eurSigne(res.mensuel[1]), "tout loué", res.mensuel[1] < 0),
+      tuile("Par mois, année 10", eurSigne(res.mensuel[9]), "les intérêts déductibles ont baissé", res.mensuel[9] < 0),
+      tuile("Total sur 10 ans", eurSigne(res.cumul10), res.cumul10 < 0 ? "à remettre au total" : "encaissé au total", res.cumul10 < 0),
+      tuile("Capital remboursé en 10 ans", eur(res.capital10), "épargne dans l'immeuble, pas disponible"),
+      is ? tuile("Dividendes nets en 10 ans", eur(res.dividendes10), `après flat tax ; ${eur(r[9].tresorerie_bloquee_fin)} restent dans la SCI`)
+        : tuile("Impôt du projet en 10 ans", eurSigne(-res.impot10), res.impot10 > 0 ? "payé par les associés" : "économisé par les associés"),
+    ].join("");
+    $("#note-solde").textContent = is
+      ? "SCI à l'IS : ce qui reste après l'impôt sur les sociétés et la flat tax sur les dividendes versés dans l'année. La trésorerie qui ne peut pas être distribuée (bénéfice comptable insuffisant) reste dans la SCI : voir le détail."
+      : "SCI à l'IR : ce qui reste aux associés ensemble après le prêt, les charges et leur impôt sur ce projet.";
+
+    // Courbes : scénario courant + scénarios gardés
+    const series = [{ nom: etat.nom, regime: libelleRegime(etat), couleur: BLEU, valeurs: res.mensuel }];
+    const calcEp = epingles.map(p => ({ p, res: calculer(p.etat) }));
+    for (const { p, res: rp } of calcEp) if (!rp.erreurs.length) series.push({ nom: p.etat.nom, regime: libelleRegime(p.etat), couleur: p.couleur, valeurs: rp.mensuel, tirets: true });
+    const c = courbes(series);
+    $("#graphe").innerHTML = c.svg;
+    $("#graphe").onmousemove = ev => survol(ev, series);
+    $("#graphe").onmouseleave = () => { $("#bulle").hidden = true; const k = $("#curseur"); if (k) k.setAttribute("visibility", "hidden"); };
+    $("#graphe")._x = c.x;
+
+    $("#cascade").innerHTML = cascade(r[1]);
+
+    // Déficit foncier ou Malraux, avec les réglages courants
+    if (!is) {
+      const sims = ["aucun", "deficit_foncier", "malraux"].map(m => Moteur.simulerIR(etat.hyp, etat.associes, HORIZON, { ...etat.fiscal, mode_travaux: m }));
+      const cmp = Moteur.comparerMalrauxDeficit(...sims, DONNEES.taux_actualisation);
+      const ecart = cmp.van_economie_deficit_foncier - cmp.van_economie_malraux;
+      $("#travaux").innerHTML = barresTravaux(cmp) +
+        `<p>Avec ces réglages, <b>${ecart >= 0 ? "le déficit foncier" : "Malraux"} fait économiser ${eur(Math.abs(ecart))} de plus</b> sur 20 ans (valeur actualisée à ${pct(DONNEES.taux_actualisation, 0)} par an).` +
+        (cmp.malraux_expire_total > 0.5 ? ` ${eur(cmp.malraux_expire_total)} de réduction Malraux seraient perdus faute d'impôt suffisant pour l'absorber en 4 ans.` : "") + `</p>` +
+        `<p class="note">Économie d'impôt de chaque option par rapport à « aucun avantage », avec les mêmes associés. Malraux suppose l'éligibilité (travaux autorisés, location nue 9 ans, parts conservées, locataire qui n'est ni un associé ou un membre de son foyer, ni un ascendant ou descendant d'un associé).</p>`;
+      $("#bloc-travaux").style.display = "";
+    } else $("#bloc-travaux").style.display = "none";
+
+    // Comparaison
+    const cols = [{ e: etat, res, couleur: BLEU, courant: true }, ...calcEp.map(({ p, res: rp }, i) => ({ e: p.etat, res: rp, couleur: p.couleur, i }))];
+    const lignes = [
+      ["Régime", x => libelleRegime(x.e)],
+      ["Prix", x => eur(x.e.hyp.prix_acquisition)],
+      ["Travaux", x => eur(x.e.hyp.travaux)],
+      ["Apport", x => eur(x.e.hyp.apport)],
+      ["Loyers par mois, tout loué", x => eur(x.e.hyp.loyers_annuels_bruts / 12)],
+      ["Loyers perdus", x => pct(x.e.hyp.taux_vacance)],
+      ["Taux et durée du prêt", x => `${pct(x.e.hyp.taux_pret_annuel, 2)} sur ${x.e.hyp.duree_pret_ans} ans`],
+      ["Associés", x => x.e.regime === "is" ? "—" : x.e.associes.map(a => `${esc(a.nom)} ${pct(a.quote_part, 0)} (taux ${pct(a.tmi, 0)})`).join("<br>")],
+      ["Mensualité du prêt", x => eur(x.res.mensualite)],
+      ["Par mois, année 1", x => eurSigne(x.res.mensuel[0])],
+      ["Par mois, année 2", x => eurSigne(x.res.mensuel[1])],
+      ["Par mois, année 10", x => eurSigne(x.res.mensuel[9])],
+      ["Total sur 10 ans", x => `<b>${eurSigne(x.res.cumul10)}</b>`],
+      ["Capital remboursé en 10 ans", x => eur(x.res.capital10)],
+      ["Impôts en 10 ans (IS : avec la flat tax)", x => eur(x.res.impot10)],
+    ];
+    $("#comparaison").innerHTML = `<table class="compar"><thead><tr><th></th>${cols.map(x => `<th><span class="pastille" style="background:${x.couleur}"></span>${esc(x.e.nom)}${x.courant ? " <small>(en cours)</small>" : ` <button type="button" class="petit" data-desepingler="${x.i}" aria-label="Retirer">×</button>`}</th>`).join("")}</tr></thead>
+      <tbody>${lignes.map(([lib, f]) => `<tr><td>${lib}</td>${cols.map(x => `<td>${x.res.erreurs.length ? "—" : f(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>` +
+      (epingles.length ? "" : `<p class="note">Cliquez sur « Garder ce scénario » pour le comparer à d'autres réglages (jusqu'à 3).</p>`);
+
+    // Détail année par année
+    const tete = ["An", "Loyers", "Charges", "Intérêts + assurance", "Capital remboursé", is ? "Impôt sur les sociétés + flat tax" : "Impôt des associés", "Reste sur l'année", "Par mois", "Reste dû à la banque"]
+      .concat(is ? ["Dividendes nets", "Trésorerie restée dans la SCI", "Valeur comptable"] : []);
+    $("#tableau").innerHTML = `<div class="defile"><table class="detail"><thead><tr>${tete.map(t => `<th>${t}</th>`).join("")}</tr></thead><tbody>` +
+      r.map(x => `<tr><td>${x.annee}</td><td>${eur(x.loyers_encaisses)}</td><td>${eur(x.charges_exploitation)}</td><td>${eur(x.interets + x.assurance_pret)}</td><td>${eur(x.capital_amorti)}</td><td>${eur(x.impot_total)}</td><td>${eurSigne(x.reste)}</td><td><b>${eurSigne(x.reste / 12)}</b></td><td>${eur(x.capital_restant_du)}</td>` +
+        (is ? `<td>${eur(x.dividende_net_pfu)}</td><td>${eur(x.tresorerie_bloquee_fin)}</td><td>${eur(x.valeur_nette_comptable)}</td>` : "") + `</tr>`).join("") +
+      `</tbody></table></div>` + (!is ? associesDetail(res.sim) : "");
+    try { history.replaceState(null, "", "#" + encoder()); } catch { /* Safari limite le nombre d'appels */ }
+  }
+
+  function associesDetail(sim) {
+    const lignes = Object.entries(sim.par_associe).map(([nom, l]) => {
+      const s = (n, f) => l.slice(0, n).reduce((t, x) => t + f(x), 0);
+      return `<tr><td>${esc(nom)}</td><td>${eurSigne(s(10, x => x.cashflow_annuel))}</td><td>${eur(s(10, x => x.impot_net))}</td><td>${eur(s(10, x => x.economie_deficit_rg))}</td><td>${eur(s(10, x => x.malraux_impute))}</td><td>${eur(s(20, x => x.malraux_expire))}</td></tr>`;
+    }).join("");
+    return `<h3>Par associé, sur 10 ans</h3><div class="defile"><table class="detail"><thead><tr><th>Associé</th><th>Reste (sa part)</th><th>Impôt net sur le projet</th><th>Économie déficit foncier</th><th>Réduction Malraux utilisée</th><th>Malraux perdu (20 ans)</th></tr></thead><tbody>${lignes}</tbody></table></div>`;
+  }
+
+  function survol(ev, series) {
+    const svg = $("#graphe svg"); if (!svg) return;
+    const cible = ev.target.closest(".zone"); const bulle = $("#bulle"), curseur = $("#curseur");
+    if (!cible) { bulle.hidden = true; curseur.setAttribute("visibility", "hidden"); return; }
+    const i = +cible.dataset.i, x = $("#graphe")._x(i);
+    curseur.setAttribute("x1", x); curseur.setAttribute("x2", x); curseur.setAttribute("visibility", "visible");
+    bulle.innerHTML = `<b>Année ${i + 1}</b>` + series.map(s => `<div><span class="pastille" style="background:${s.couleur}"></span>${esc(s.nom)} (${esc(s.regime)}) : <b>${eurSigne(s.valeurs[i])}</b> / mois</div>`).join("");
+    const boite = $("#graphe").getBoundingClientRect();
+    bulle.hidden = false;
+    const gauche = ev.clientX - boite.left + 14;
+    bulle.style.left = Math.min(gauche, boite.width - bulle.offsetWidth - 4) + "px";
+    bulle.style.top = (ev.clientY - boite.top + 14) + "px";
+  }
+
+  // ------------------------------------------------------------ démarrage
+
+  construireReglages();
+  if (window.matchMedia("(max-width: 900px)").matches)
+    document.querySelectorAll("#reglages details.groupe").forEach((d, i) => { if (i > 0) d.open = false; });
+  etat = depuisScenario(SCENARIOS[0].code);
+  brancher();
+  if (location.hash.includes("SIM1:")) { try { decoder(decodeURIComponent(location.hash.slice(1))); } catch { remplirReglages(); rendre(); } }
+  else { remplirReglages(); rendre(); }
+})();
+</script>
+</body></html>
